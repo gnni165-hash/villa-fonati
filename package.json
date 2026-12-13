@@ -2,8 +2,8 @@
   "name": "villa-fonati",
   "private": true,
   "scripts": {
-    "deploy": "wrangler pages deploy",
-    "dev": "wrangler pages dev --binding DEV_NO_AUTH=1",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --var DEV_NO_AUTH:1",
     "db:init": "wrangler d1 execute villa-fonati --remote --file=schema.sql && wrangler d1 execute villa-fonati --remote --file=seed.sql"
   },
   "devDependencies": {

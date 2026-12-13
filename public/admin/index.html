@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa Fonati — Adozioni</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Pinyon+Script&family=Alegreya+Sans:wght@400&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3EEDC,#191C12);--card:light-dark(#FBF8EE,#23271A);--ink:light-dark(#23281A,#EDE8D4);--mut:light-dark(#5B6046,#B5B39A);--line:light-dark(#D6CFB3,#3A3F2C);--olive:light-dark(#5C6236,#A9B06E);--lime:#D4E157;--warn:light-dark(#9A4B12,#F0A86A);--ok:light-dark(#2F6B2F,#8FD18F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:999px;border:1.5px solid var(--ink);background:transparent;padding:9px 16px;min-height:44px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}button.lime{background:var(--lime);color:#23281A;border-color:#23281A}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;min-height:44px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#23281A;color:#F3EEDC}
+.hd{max-width:1240px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.hd img{height:54px}.hd .t{display:flex;gap:18px;align-items:center}
+.hd h1{font-size:30px}.hd button{border-color:#F3EEDC;color:#F3EEDC}.hd button.lime{color:#23281A;border-color:var(--lime)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:24px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:38px;line-height:1.1}
+.kpi span{color:var(--mut);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar input{flex:1 1 240px;width:auto}.bar select{width:auto;flex:0 1 auto}
+#note{color:var(--mut);font-size:14px;margin:0 0 12px}
+</style>
+<header><div class="hd">
+<div class="t"><img src="logo-cream.png" alt="Villa Fonati"><h1>Adozioni</h1></div>
+<div class="acts"><button id="bSet" type="button">Impostazioni</button><button id="bNew" class="lime" type="button">+ Nuova adozione</button></div>
+</div></header>
+<main>
+<section class="kpi" aria-label="Riepilogo">
+<div><b id="kA">–</b><span>Adozioni confermate</span></div>
+<div><b id="kP">–</b><span>Incassato</span></div>
+<div><b id="kD">–</b><span>Da incassare</span></div>
+<div><b id="kS">–</b><span id="kSl">Da spedire</span></div>
+</section>
+<div class="bar">
+<input id="q" type="search" placeholder="Cerca nome, email, telefono, codice…" aria-label="Cerca">
+<select id="f" aria-label="Filtro">
+<option value="all">Tutte</option><option value="req">Solo richieste</option><option value="unpaid">Da incassare</option><option value="paid">Pagate</option><option value="ship">Da spedire quest'anno</option><option value="cert">Certificato da inviare</option><option value="cancel">Annullate</option>
+</select>
+<button id="bLab" type="button">Etichette da spedire (PDF)</button>
+<button id="bCsv" type="button">Esporta CSV</button>
+</div>
+<p id="note">Caricamento del database…</p>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mut);font-size:13px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-mut{color:var(--mut)}
+td .acts button{min-height:36px;padding:5px 12px;font-size:14px}
+.empty{padding:48px 20px;text-align:center;color:var(--mut)}
+@media(max-width:760px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 14px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<div class="scroll"><table class="stack" id="tbl">
+<thead><tr><th>Codice</th><th>Cliente</th><th>Certificato · targhetta</th><th>Periodo</th><th>Pagamento</th><th id="thS">Spedizione</th><th>Azioni</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:10}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:20px;width:min(860px,100%);padding:24px;border:1px solid var(--line)}
+.dlg h2{font-size:32px;margin-bottom:6px}
+.dlg h3{font-size:20px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.cb{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+label.cb input{width:22px;height:22px;min-height:0;accent-color:#5C6236}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:24px}
+.yrs{display:flex;flex-wrap:wrap;gap:14px}
+.prev{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}
+.prev.lab{max-width:340px;margin:0 auto}
+.msg{color:var(--mut);font-size:14px;margin:8px 0 0}
+</style>
+<div class="ov" id="ovE" role="dialog" aria-modal="true" aria-labelledby="eT"><form class="dlg" id="fE">
+<h2 id="eT">Nuova adozione</h2><p class="msg" id="eCode"></p>
+<h3>Cliente</h3>
+<div class="grid">
+<label>Nome<input name="firstName" required autocomplete="off"></label>
+<label>Cognome<input name="lastName" required autocomplete="off"></label>
+<label>Email<input name="email" type="email" autocomplete="off"></label>
+<label>Telefono<input name="phone" type="tel" autocomplete="off"></label>
+</div>
+<h3>Adozione</h3>
+<div class="grid">
+<label>Nome sul certificato<input name="certName" placeholder="Parker's Family"></label>
+<label>Nome sulla targhetta<input name="plaqueName" placeholder="The Parker Family"></label>
+<label>Anni<select name="years"><option>2</option><option>5</option></select></label>
+<label>Data di adozione<input name="startDate" type="date"></label>
+<label>Livello (tier)<input name="tier" placeholder="Gold"></label>
+<label>N° albero<input name="tree"></label>
+<label>Stato<select name="status"><option value="richiesta">Richiesta (da chiamare)</option><option value="confermata">Confermata</option><option value="annullata">Annullata</option></select></label>
+</div>
+<div class="yrs" style="margin-top:12px"><label class="cb"><input type="checkbox" name="certSent">Certificato inviato</label><label class="cb"><input type="checkbox" name="plaqueHung">Targhetta appesa</label></div>
+<h3>Pagamento</h3>
+<div class="grid">
+<label>Importo totale (€)<input name="amount" type="number" min="0" step="1"></label>
+<label>Stato<select name="payStatus"><option value="da_pagare">Da pagare</option><option value="acconto">Acconto</option><option value="pagato">Pagato</option></select></label>
+<label>Già pagato (€)<input name="paid" type="number" min="0" step="1"></label>
+<label>Data pagamento<input name="payDate" type="date"></label>
+<label>Metodo<select name="payMethod"><option value="">—</option><option>Carta al telefono</option><option>Bonifico</option><option>PayPal</option><option>Contanti</option><option>Altro</option></select></label>
+</div>
+<h3>Indirizzo di spedizione</h3>
+<div class="grid">
+<label>Destinatario<input name="shipName" placeholder="Nome e cognome"></label>
+<label>Indirizzo<input name="addr1" placeholder="123 Main Street"></label>
+<label>Indirizzo (riga 2)<input name="addr2" placeholder="Apt 4B"></label>
+<label>Città<input name="city"></label>
+<label>Stato (es. NY)<input name="state"></label>
+<label>ZIP<input name="zip"></label>
+<label>Paese<input name="country"></label>
+</div>
+<h3>Olio spedito</h3>
+<div class="yrs" id="eShip"></div>
+<h3>Note</h3>
+<textarea name="notes" rows="3"></textarea>
+<p class="msg" id="eMsg" role="status"></p>
+<div class="foot"><button type="button" id="eDel" style="color:var(--warn);border-color:var(--warn)">Elimina</button><div class="acts"><button type="button" data-close>Annulla</button><button type="submit" class="pri">Salva</button></div></div>
+</form></div>
+
+<div class="ov" id="ovC" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="dlg">
+<h2 id="cT">Certificato</h2><p class="msg" id="cSub"></p>
+<canvas id="cvC" class="prev" width="2339" height="1654" style="margin-top:14px"></canvas>
+<p class="msg" id="cMsg" role="status"></p>
+<div class="foot"><button type="button" id="cMark">Segna come inviato</button><div class="acts"><button type="button" data-close>Chiudi</button><button type="button" id="cPng">Scarica PNG</button><button type="button" class="pri" id="cPdf">Scarica PDF</button></div></div>
+</div></div>
+
+<div class="ov" id="ovL" role="dialog" aria-modal="true" aria-labelledby="lT"><div class="dlg">
+<h2 id="lT">Etichetta di spedizione</h2><p class="msg" id="lSub"></p>
+<canvas id="cvL" class="prev lab" width="1200" height="1800" style="margin-top:14px"></canvas>
+<p class="msg" id="lMsg" role="status"></p>
+<div class="foot"><button type="button" id="lMark">Segna come spedito</button><div class="acts"><button type="button" data-close>Chiudi</button><button type="button" class="pri" id="lPdf">Scarica PDF 4×6″</button></div></div>
+</div></div>
+
+<div class="ov" id="ovS" role="dialog" aria-modal="true" aria-labelledby="sT"><form class="dlg" id="fS">
+<h2 id="sT">Impostazioni</h2>
+<h3>Prezzi e livelli</h3>
+<div class="grid">
+<label>Prezzo all'anno (€)<input name="price" type="number" min="0"></label>
+<label>Anno di raccolta in corso<input name="harvest" type="number" min="2020"></label>
+<label>Livello per 2 anni<input name="tier2"></label>
+<label>Livello per 3 anni<input name="tier3"></label>
+<label>Livello per 4 anni<input name="tier4"></label>
+<label>Livello per 5 anni<input name="tier5"></label>
+</div>
+<h3>Mittente sull'etichetta</h3>
+<div class="grid">
+<label>Nome<input name="sName"></label>
+<label>Indirizzo<input name="sAddr"></label>
+<label>CAP e città<input name="sCity"></label>
+<label>Paese<input name="sCountry"></label>
+<label>Telefono<input name="sPhone"></label>
+<label>Contenuto del pacco<input name="contents"></label>
+</div>
+<p class="msg" id="sMsg" role="status"></p>
+<div class="foot"><span></span><div class="acts"><button type="button" data-close>Annulla</button><button type="submit" class="pri">Salva</button></div></div>
+</form></div>
+
+<script src="/admin/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addY=(s,n)=>{const d=pd(s);if(!d)return '';return (d.getFullYear()+n)+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fEn=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''};
+const fIt=s=>{const d=pd(s);return d?d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—'};
+const eur=n=>'€'+Math.round(Number(n)||0).toLocaleString('it-IT');
+const DEF={price:400,harvest:new Date().getFullYear(),tier2:'Silver',tier3:'',tier4:'',tier5:'Gold',sName:'Villa Fonati',sAddr:'',sCity:'50065 Pontassieve (FI)',sCountry:'Italy',sPhone:'',contents:'4 × 500 ml Extra Virgin Olive Oil (glass)'};
+let rows=[],set={...DEF},cur=null,loaded=false,busy=false;
+const api=async(path,method='GET',body)=>{
+  const r=await fetch('/api/admin/'+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){$('#note').textContent='Accesso non autorizzato: entra dal sottodominio del gestionale con la tua email.';throw {code:'unauthorized'}}
+  if(!r.ok||j.ok===false)throw {code:j.error||('http_'+r.status)};
+  return j;
+};
+async function load(){
+  if(busy)return;busy=true;
+  try{
+    const [a,b]=await Promise.all([api('adoptions'),api('settings')]);
+    rows=a.rows;set=b.settings||{};loaded=true;
+    $('#note').textContent=rows.length+' adozioni nel database · accesso: '+(b.user||'');
+    render();
+  }catch(e){if(e.code!=='unauthorized')$('#note').textContent='Database non raggiungibile. Riprova tra poco.'}
+  finally{busy=false}
+}
+const S=()=>({...DEF,...set});
+const yrsOf=r=>{const y0=(pd(r.startDate)||new Date()).getFullYear();return Array.from({length:Number(r.years)||0},(_,i)=>y0+i)};
+const due=(r,y)=>r.status==='confermata'&&yrsOf(r).includes(y)&&!(r.shipped||{})[y];
+const full=r=>((r.firstName||'')+' '+(r.lastName||'')).trim();
+
+function render(){
+  const H=Number(S().harvest);
+  $('#thS').textContent='Olio '+H;$('#kSl').textContent='Spedizioni '+H+' da fare';
+  const act=rows.filter(r=>r.status==='confermata');
+  $('#kA').textContent=act.length;
+  $('#kP').textContent=eur(rows.filter(r=>r.status!=='annullata').reduce((a,r)=>a+(Number(r.paid)||0),0));
+  $('#kD').textContent=eur(act.reduce((a,r)=>a+Math.max(0,(Number(r.amount)||0)-(Number(r.paid)||0)),0));
+  $('#kS').textContent=rows.filter(r=>due(r,H)).length;
+  const q=$('#q').value.trim().toLowerCase(),f=$('#f').value;
+  const list=rows.filter(r=>{
+    if(q&&![r.code,full(r),r.email,r.phone,r.certName,r.plaqueName,r.city].join(' ').toLowerCase().includes(q))return false;
+    if(f==='req')return r.status==='richiesta';
+    if(f==='unpaid')return r.status!=='annullata'&&r.payStatus!=='pagato';
+    if(f==='paid')return r.payStatus==='pagato';
+    if(f==='ship')return due(r,H);
+    if(f==='cert')return r.status==='confermata'&&!r.certSent;
+    if(f==='cancel')return r.status==='annullata';
+    return r.status!=='annullata';
+  }).sort((a,b)=>String(b.code).localeCompare(String(a.code)));
+  if(!list.length){$('#rows').innerHTML='<tr><td colspan="7" class="empty">'+(rows.length?'Nessuna adozione con questi filtri.':'Ancora nessuna adozione. Premi “+ Nuova adozione”.')+'</td></tr>';return}
+  $('#rows').innerHTML=list.map(r=>{
+    const st=r.status==='richiesta'?'<span class="chip c-warn">Da chiamare</span>':r.status==='annullata'?'<span class="chip c-mut">Annullata</span>':'';
+    const pay=r.payStatus==='pagato'?'<span class="chip c-ok">Pagato</span>':r.payStatus==='acconto'?'<span class="chip c-warn">Acconto '+esc(eur(r.paid))+'</span>':'<span class="chip c-warn">Da pagare</span>';
+    const sh=(r.shipped||{})[H]?'<span class="chip c-ok">Spedito</span>':due(r,H)?'<span class="chip c-warn">Da spedire</span>':'<span class="c-mut">—</span>';
+    const done=yrsOf(r).filter(y=>(r.shipped||{})[y]).length;
+    return '<tr><td style="white-space:nowrap"><b>'+esc(r.code)+'</b>'+(r.tree?'<small>Albero '+esc(r.tree)+'</small>':'')+'</td>'+
+    '<td><b>'+esc(full(r))+'</b> '+st+'<small>'+esc(r.email||'')+'</small><small>'+esc(r.phone||'')+'</small></td>'+
+    '<td>'+esc(r.certName||'—')+'<small>'+esc(r.plaqueName||'')+'</small><small>'+(r.certSent?'Certificato inviato':'Certificato da inviare')+' · '+(r.plaqueHung?'targhetta appesa':'targhetta da appendere')+'</small></td>'+
+    '<td>'+esc(r.years)+' anni'+(r.tier?' · '+esc(r.tier):'')+'<small>'+esc(fIt(r.startDate))+' → '+esc(fIt(addY(r.startDate,Number(r.years)||0)))+'</small></td>'+
+    '<td>'+esc(eur(r.amount))+'<br>'+pay+'</td>'+
+    '<td>'+sh+'<small>'+done+' di '+esc(r.years)+' anni</small></td>'+
+    '<td><div class="acts"><button type="button" data-e="'+esc(r.id)+'">Modifica</button><button type="button" data-c="'+esc(r.id)+'">Certificato</button><button type="button" data-l="'+esc(r.id)+'">Etichetta</button></div></td></tr>'
+  }).join('');
+}
+
+/* ---------- overlays ---------- */
+const open=id=>{$(id).classList.add('on');const f=$(id).querySelector('input,button');f&&f.focus()};
+const close=()=>document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('ov'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+/* ---------- editor ---------- */
+const fE=$('#fE');
+function nextCode(){const y=new Date().getFullYear();const n=rows.map(r=>String(r.code||'')).filter(c=>c.startsWith('VF-'+y+'-')).map(c=>Number(c.split('-')[2])||0);return 'VF-'+y+'-'+String((n.length?Math.max(...n):0)+1).padStart(3,'0')}
+function shipBoxes(r){
+  const ys=yrsOf(r);
+  $('#eShip').innerHTML=ys.map(y=>'<label class="cb"><input type="checkbox" data-y="'+y+'"'+((r.shipped||{})[y]?' checked':'')+'>Raccolta '+y+'</label>').join('')||'<span class="msg">Scegli anni e data.</span>';
+}
+function edit(r){
+  cur=r?{...r,shipped:{...(r.shipped||{})}}:{id:null,code:nextCode(),years:2,startDate:today(),status:'richiesta',payStatus:'da_pagare',paid:0,country:'United States',shipped:{}};
+  if(!r){cur.amount=cur.years*S().price;cur.tier=S()['tier'+cur.years]||''}
+  $('#eT').textContent=r?full(r)||'Adozione':'Nuova adozione';$('#eCode').textContent='Codice '+cur.code;
+  for(const el of fE.elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!cur[el.name];else el.value=cur[el.name]??''}
+  $('#eDel').style.visibility=r?'visible':'hidden';$('#eMsg').textContent='';
+  shipBoxes(cur);open('#ovE');
+}
+fE.years.addEventListener('change',()=>{const y=Number(fE.years.value);fE.amount.value=y*S().price;const t=S()['tier'+y];if(t!==undefined)fE.tier.value=t;cur.years=y;shipBoxes({...cur,startDate:fE.startDate.value})});
+fE.startDate.addEventListener('change',()=>shipBoxes({...cur,years:fE.years.value,startDate:fE.startDate.value}));
+fE.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o={...cur};
+  for(const el of fE.elements){if(!el.name)continue;o[el.name]=el.type==='checkbox'?el.checked:(el.type==='number'?Number(el.value)||0:el.value.trim())}
+  o.years=Number(o.years);
+  if(!o.shipName)o.shipName=full(o);
+  if(!o.certName)o.certName=full(o);
+  if(!o.plaqueName)o.plaqueName=o.certName;
+  const sh={};$('#eShip').querySelectorAll('input[data-y]').forEach(c=>{if(c.checked)sh[c.dataset.y]=(cur.shipped||{})[c.dataset.y]||today()});o.shipped=sh;
+  o.updatedAt=new Date().toISOString();if(!o.createdAt)o.createdAt=o.updatedAt;
+  $('#eMsg').textContent='Salvataggio…';
+  try{if(o.id)await api('adoptions/'+encodeURIComponent(o.id),'PUT',o);else await api('adoptions','POST',o);close();load()}catch(err){$('#eMsg').textContent=err&&err.code==='code_taken'?'Questo codice esiste già: cambialo.':'Non salvato ('+(err&&err.code||'errore')+'). Riprova.'}
+});
+$('#eDel').addEventListener('click',async()=>{
+  if(!cur||!cur.id)return;const b=$('#eDel');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Conferma eliminazione';setTimeout(()=>{b.dataset.sure='';b.textContent='Elimina'},4000);return}
+  try{await api('adoptions/'+encodeURIComponent(cur.id),'DELETE');close();load()}catch(err){$('#eMsg').textContent='Non eliminato. Riprova.'}
+});
+
+/* ---------- images & fonts ---------- */
+const img=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
+const TPL={gold:{src:'certificate-template.jpg',ink:'#9F680A'},silver:{src:'certificate-silver.jpg',ink:'#8F8F8F'}};const tplOf=r=>/silver/i.test(r.tier||'')?TPL.silver:TPL.gold;const tImg={};const getT=k=>tImg[k.src]=tImg[k.src]||img(k.src);
+let tpl,logo,fontsOk;
+const ready=()=>{tpl=tpl||img('certificate-template.jpg');logo=logo||img('logo-ink.png');fontsOk=fontsOk||Promise.all(['140px "Pinyon Script"','36px "Alegreya Sans"','500 48px "Cormorant Garamond"','600 60px "Instrument Sans"','700 60px "Instrument Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));return Promise.all([tpl,logo,fontsOk])};
+const fit=(ctx,t,font,size,max)=>{let s=size;do{ctx.font=font.replace('#',s);s-=4}while(ctx.measureText(t).width>max&&s>20)};
+
+async function drawCert(r,cv){
+  await ready();const tp=tplOf(r),t=await getT(tp);const x=cv.getContext('2d');
+  x.drawImage(t,0,0,cv.width,cv.height);x.textAlign='center';x.textBaseline='alphabetic';const cx=cv.width/2;
+  x.fillStyle='#1f1f1f';x.font='36px "Alegreya Sans", sans-serif';x.fillText(r.tier?r.tier+' Tier awarded to':'Awarded to',cx,642);
+  x.fillStyle=tp.ink;fit(x,r.certName||full(r),'#px "Pinyon Script", cursive',140,1080);x.fillText(r.certName||full(r),cx,850);
+  x.font='500 48px "Cormorant Garamond", serif';x.fillText('Adoption Date: '+fEn(r.startDate),cx,1180);
+  x.fillStyle='#1f1f1f';x.font='28px "Alegreya Sans", sans-serif';x.fillText('valid until '+fEn(addY(r.startDate,Number(r.years)||0)),cx,1228);
+}
+async function drawLabel(r,cv,H){
+  const [,lg]=await ready();const x=cv.getContext('2d'),s=S(),W=cv.width;
+  x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.strokeStyle='#000';x.lineWidth=6;x.strokeRect(30,30,W-60,cv.height-60);
+  const lh=170,lw=lg.width*lh/lg.height;x.drawImage(lg,(W-lw)/2,70,lw,lh);
+  x.fillStyle='#000';x.textAlign='left';let y=330;
+  x.font='600 30px "Instrument Sans", sans-serif';x.fillText('FROM',80,y);y+=44;
+  x.font='34px "Instrument Sans", sans-serif';[s.sName,s.sAddr,s.sCity,s.sCountry,s.sPhone?'Tel. '+s.sPhone:''].filter(Boolean).forEach(l=>{x.fillText(l,80,y);y+=42});
+  y+=20;x.fillRect(80,y,W-160,4);y+=70;
+  x.font='600 34px "Instrument Sans", sans-serif';x.fillText('SHIP TO',80,y);y+=78;
+  const to=[r.shipName||full(r),r.addr1,r.addr2,[r.city,[r.state,r.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),(r.country||'').toUpperCase(),r.phone?'Tel. '+r.phone:''].filter(Boolean);
+  to.forEach((l,i)=>{fit(x,l,(i===0?'700 ':'500 ')+'#px "Instrument Sans", sans-serif',i===0?76:62,W-160);x.fillText(l,80,y);y+=i===0?92:78});
+  if(!r.addr1){x.fillStyle='#B00';x.font='600 40px "Instrument Sans", sans-serif';x.fillText('Indirizzo mancante',80,y);x.fillStyle='#000';}
+  const by=cv.height-430;x.fillRect(80,by,W-160,4);
+  x.font='32px "Instrument Sans", sans-serif';x.fillText('Contents: '+s.contents,80,by+70);
+  x.fillRect(80,by+110,W-160,120);x.fillStyle='#fff';x.textAlign='center';x.font='700 56px "Instrument Sans", sans-serif';x.fillText('FRAGILE · GLASS · THIS SIDE UP',W/2,by+190);
+  x.fillStyle='#000';x.font='30px "Instrument Sans", sans-serif';x.fillText(r.code+' · Harvest '+H+(r.tree?' · Tree '+r.tree:''),W/2,by+300);
+}
+const blobOf=cv=>new Promise(ok=>cv.toBlob(ok,'image/png'));
+async function save(name,blob,msg){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent='Scaricato: '+name;
+}
+const safe=s=>String(s||'file').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,'_')||'file';
+
+/* ---------- certificate ---------- */
+async function cert(r){cur=r;$('#cSub').textContent=r.code+' · '+(r.certName||full(r));$('#cMsg').textContent='';$('#cMark').hidden=!!r.certSent;open('#ovC');await drawCert(r,$('#cvC'))}
+$('#cPdf').addEventListener('click',async()=>{const cv=$('#cvC'),d=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',0,0,297,210);await save('Certificato_'+safe(cur.certName||full(cur))+'.pdf',d.output('blob'),$('#cMsg'))});
+$('#cPng').addEventListener('click',async()=>save('Certificato_'+safe(cur.certName||full(cur))+'.png',await blobOf($('#cvC')),$('#cMsg')));
+$('#cMark').addEventListener('click',async()=>{try{await api('adoptions/'+encodeURIComponent(cur.id),'PATCH',{certSent:true});load();$('#cMark').hidden=true;$('#cMsg').textContent='Segnato come inviato.'}catch(e){$('#cMsg').textContent='Non salvato. Riprova.'}});
+
+/* ---------- labels ---------- */
+async function label(r){cur=r;const H=Number(S().harvest);$('#lSub').textContent=r.code+' · raccolta '+H;$('#lMsg').textContent=r.addr1?'':'Manca l’indirizzo: aggiungilo da Modifica.';$('#lMark').hidden=!!(r.shipped||{})[H];$('#lMark').textContent='Segna come spedito ('+H+')';open('#ovL');await drawLabel(r,$('#cvL'),H)}
+const labPdf=async(list,H)=>{const d=new window.jspdf.jsPDF({orientation:'portrait',unit:'in',format:[4,6]});const cv=document.createElement('canvas');cv.width=1200;cv.height=1800;for(let i=0;i<list.length;i++){if(i)d.addPage([4,6],'portrait');await drawLabel(list[i],cv,H);d.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,4,6)}return d.output('blob')};
+$('#lPdf').addEventListener('click',async()=>save('Etichetta_'+safe(cur.code)+'.pdf',await labPdf([cur],Number(S().harvest)),$('#lMsg')));
+$('#lMark').addEventListener('click',async()=>{const H=Number(S().harvest);try{await api('adoptions/'+encodeURIComponent(cur.id),'PATCH',{shipped:{[H]:today()}});load();$('#lMark').hidden=true;$('#lMsg').textContent='Segnato come spedito.'}catch(e){$('#lMsg').textContent='Non salvato. Riprova.'}});
+$('#bLab').addEventListener('click',async()=>{const H=Number(S().harvest),list=rows.filter(r=>due(r,H)),n=$('#note');if(!list.length){n.textContent='Nessuna spedizione da fare per la raccolta '+H+'.';return}n.textContent='Preparo '+list.length+' etichette…';await save('Etichette_raccolta_'+H+'.pdf',await labPdf(list,H),n)});
+
+/* ---------- csv ---------- */
+$('#bCsv').addEventListener('click',async()=>{
+  const cols=['code','firstName','lastName','email','phone','certName','plaqueName','years','tier','startDate','status','amount','payStatus','paid','payDate','payMethod','shipName','addr1','addr2','city','state','zip','country','tree','notes'];
+  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const csv=[cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');
+  await save('Adozioni_Villa_Fonati_'+today()+'.csv',new Blob(['﻿'+csv],{type:'text/csv'}),$('#note'));
+});
+
+/* ---------- settings ---------- */
+const fS=$('#fS');
+$('#bSet').addEventListener('click',()=>{const s=S();for(const el of fS.elements)if(el.name)el.value=s[el.name]??'';$('#sMsg').textContent='';open('#ovS')});
+fS.addEventListener('submit',async e=>{e.preventDefault();const o={};for(const el of fS.elements)if(el.name)o[el.name]=el.type==='number'?Number(el.value)||0:el.value.trim();try{await api('settings','PUT',o);set=o;close();render()}catch(err){$('#sMsg').textContent='Non salvato. Riprova.'}});
+
+/* ---------- wiring ---------- */
+$('#q').addEventListener('input',render);$('#f').addEventListener('change',render);
+$('#bNew').addEventListener('click',()=>edit(null));
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.e||b.dataset.c||b.dataset.l;const r=rows.find(x=>x.id===id);if(!r)return;if(b.dataset.e)edit(r);else if(b.dataset.c)cert(r);else label(r)});
+render();
+load();
+setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.ov.on'))load()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+}
+</script>
+</body>
+</html>
