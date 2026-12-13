@@ -5,7 +5,7 @@ compatibility_date = "2024-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "villa-fonati"
-database_id = "INCOLLA-QUI-IL-DATABASE-ID"
+database_id = "125f217e-3c74-477d-8725-f1a82376121b"
 
 [vars]
 # Dove arrivano le email dei nuovi clienti (più indirizzi separati da virgola)
