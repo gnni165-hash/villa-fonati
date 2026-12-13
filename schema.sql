@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS adoptions (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  data TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  data TEXT NOT NULL
+);
