@@ -20,6 +20,6 @@ MAIL_FROM = "Villa Fonati <adozioni@villafonati.com>"
 # Link al gestionale, messo nelle email
 ADMIN_URL = "https://admin.villafonati.com"
 # Cloudflare Access (Zero Trust): nome del team e "Application Audience (AUD) Tag"
-ACCESS_TEAM_DOMAIN = "NOMETEAM.cloudflareaccess.com"
-ACCESS_AUD = "INCOLLA-QUI-AUD-TAG"
+ACCESS_TEAM_DOMAIN = "blue-lab-72e7.cloudflareaccess.com"
+ACCESS_AUD = "51dac41d0905fbdee677803dce66d444e8d30e75cd1f35afdab1bf6f33dda405"
 # La chiave RESEND_API_KEY NON va qui: si aggiunge come "secret" (vedi GUIDA.md)
