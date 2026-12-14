@@ -219,7 +219,7 @@ const addY=(s,n)=>{const d=pd(s);if(!d)return '';return (d.getFullYear()+n)+'-'+
 const fEn=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''};
 const fIt=s=>{const d=pd(s);return d?d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—'};
 const eur=n=>'€'+Math.round(Number(n)||0).toLocaleString('it-IT');
-const DEF={price:400,harvest:new Date().getFullYear(),tier2:'Silver',tier5:'Gold',sName:'Villa Fonati',sAddr:'',sCity:'50065 Pontassieve (FI)',sCountry:'Italy',sPhone:'',sEmail:'info@david2leather.com',qty:4,contents:'Extra virgin olive oil, 500 ml glass bottles',goodsValue:'',cartons:1,labelW:70,plaqueW:150,plaqueH:88};
+const DEF={price:400,harvest:new Date().getFullYear(),tier2:'Silver',tier5:'Gold',sName:'Villa Fonati',sAddr:'',sCity:'50068 Rufina (FI)',sCountry:'Italy',sPhone:'',sEmail:'info@david2leather.com',qty:4,contents:'Extra virgin olive oil, 500 ml glass bottles',goodsValue:'',cartons:1,labelW:70,plaqueW:150,plaqueH:88};
 let rows=[],set={...DEF},cur=null,loaded=false,busy=false;
 const api=async(path,method='GET',body)=>{
   const r=await fetch('/api/admin/'+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
