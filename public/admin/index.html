@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Pinyon+Script&family=Alegreya+Sans:wght@400&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600;700&family=Pinyon+Script&family=Alegreya+Sans:wght@400&family=Cormorant+Garamond:wght@500&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F3EEDC,#191C12);--card:light-dark(#FBF8EE,#23271A);--ink:light-dark(#23281A,#EDE8D4);--mut:light-dark(#5B6046,#B5B39A);--line:light-dark(#D6CFB3,#3A3F2C);--olive:light-dark(#5C6236,#A9B06E);--lime:#D4E157;--warn:light-dark(#9A4B12,#F0A86A);--ok:light-dark(#2F6B2F,#8FD18F)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -56,7 +56,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
 <select id="f" aria-label="Filtro">
 <option value="all">Tutte</option><option value="req">Solo richieste</option><option value="unpaid">Da incassare</option><option value="paid">Pagate</option><option value="ship">Da spedire quest'anno</option><option value="cert">Certificato da inviare</option><option value="cancel">Annullate</option>
 </select>
-<button id="bLab" type="button">Etichette da spedire (PDF)</button>
+<button id="bLab" type="button">Moduli spedizione da fare (PDF)</button>
 <button id="bCsv" type="button">Esporta CSV</button>
 </div>
 <p id="note">Caricamento del database…</p>
@@ -118,20 +118,21 @@ label.cb input{width:22px;height:22px;min-height:0;accent-color:#5C6236}
 <h3>Pagamento</h3>
 <div class="grid">
 <label>Importo totale (€)<input name="amount" type="number" min="0" step="1"></label>
-<label>Stato<select name="payStatus"><option value="da_pagare">Da pagare</option><option value="acconto">Acconto</option><option value="pagato">Pagato</option></select></label>
-<label>Già pagato (€)<input name="paid" type="number" min="0" step="1"></label>
+<label>Stato<select name="payStatus"><option value="da_pagare">Da pagare</option><option value="pagato">Pagato (importo intero)</option></select></label>
 <label>Data pagamento<input name="payDate" type="date"></label>
 <label>Metodo<select name="payMethod"><option value="">—</option><option>Carta al telefono</option><option>Bonifico</option><option>PayPal</option><option>Contanti</option><option>Altro</option></select></label>
 </div>
 <h3>Indirizzo di spedizione</h3>
 <div class="grid">
 <label>Destinatario<input name="shipName" placeholder="Nome e cognome"></label>
+<label>Azienda (facoltativo)<input name="company"></label>
 <label>Indirizzo<input name="addr1" placeholder="123 Main Street"></label>
 <label>Indirizzo (riga 2)<input name="addr2" placeholder="Apt 4B"></label>
 <label>Città<input name="city"></label>
 <label>Stato (es. NY)<input name="state"></label>
 <label>ZIP<input name="zip"></label>
 <label>Paese<input name="country"></label>
+<label>Codice spedizione Fieramente<input name="shipCode" placeholder="FI 000000"></label>
 </div>
 <h3>Olio spedito</h3>
 <div class="yrs" id="eShip"></div>
@@ -149,10 +150,25 @@ label.cb input{width:22px;height:22px;min-height:0;accent-color:#5C6236}
 </div></div>
 
 <div class="ov" id="ovL" role="dialog" aria-modal="true" aria-labelledby="lT"><div class="dlg">
-<h2 id="lT">Etichetta di spedizione</h2><p class="msg" id="lSub"></p>
-<canvas id="cvL" class="prev lab" width="1200" height="1800" style="margin-top:14px"></canvas>
+<h2 id="lT">Modulo di spedizione Fieramente</h2><p class="msg" id="lSub"></p>
+<canvas id="cvL" class="prev" width="1755" height="2486" style="margin-top:14px;max-width:560px;margin-inline:auto"></canvas>
 <p class="msg" id="lMsg" role="status"></p>
-<div class="foot"><button type="button" id="lMark">Segna come spedito</button><div class="acts"><button type="button" data-close>Chiudi</button><button type="button" class="pri" id="lPdf">Scarica PDF 4×6″</button></div></div>
+<div class="foot"><button type="button" id="lMark">Segna come spedito</button><div class="acts"><button type="button" data-close>Chiudi</button><button type="button" class="pri" id="lPdf">Scarica PDF (A4)</button></div></div>
+</div></div>
+
+<div class="ov" id="ovO" role="dialog" aria-modal="true" aria-labelledby="oT"><div class="dlg">
+<h2 id="oT">Etichetta bottiglia</h2><p class="msg" id="oSub"></p>
+<canvas id="cvO" class="prev" width="971" height="1620" style="margin-top:14px;max-width:300px;margin-inline:auto;background:transparent;border:0"></canvas>
+<p class="msg" id="oMsg" role="status"></p>
+<div class="foot"><span></span><div class="acts"><button type="button" data-close>Chiudi</button><button type="button" id="oPng">Scarica PNG</button><button type="button" class="pri" id="oPdf">Scarica PDF</button></div></div>
+</div></div>
+
+<div class="ov" id="ovP" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="dlg">
+<h2 id="pT">Targhetta</h2><p class="msg" id="pSub"></p>
+<img id="imP" alt="Anteprima della targhetta" class="prev" style="margin-top:14px;max-width:620px;margin-inline:auto;padding:18px;box-sizing:border-box">
+<p class="msg">File per l’incisore: testo nero già convertito in tracciati, contorno e fori in rosso sottile (linea di taglio).</p>
+<p class="msg" id="pMsg" role="status"></p>
+<div class="foot"><span></span><div class="acts"><button type="button" data-close>Chiudi</button><button type="button" id="pPng">Scarica PNG</button><button type="button" class="pri" id="pSvg">Scarica SVG per incisore</button></div></div>
 </div></div>
 
 <div class="ov" id="ovS" role="dialog" aria-modal="true" aria-labelledby="sT"><form class="dlg" id="fS">
@@ -162,24 +178,36 @@ label.cb input{width:22px;height:22px;min-height:0;accent-color:#5C6236}
 <label>Prezzo all'anno (€)<input name="price" type="number" min="0"></label>
 <label>Anno di raccolta in corso<input name="harvest" type="number" min="2020"></label>
 <label>Livello per 2 anni<input name="tier2"></label>
-<label>Livello per 3 anni<input name="tier3"></label>
-<label>Livello per 4 anni<input name="tier4"></label>
 <label>Livello per 5 anni<input name="tier5"></label>
 </div>
-<h3>Mittente sull'etichetta</h3>
+<h3>Mittente (modulo Fieramente)</h3>
 <div class="grid">
 <label>Nome<input name="sName"></label>
 <label>Indirizzo<input name="sAddr"></label>
 <label>CAP e città<input name="sCity"></label>
 <label>Paese<input name="sCountry"></label>
 <label>Telefono<input name="sPhone"></label>
-<label>Contenuto del pacco<input name="contents"></label>
+<label>Email<input name="sEmail"></label>
+</div>
+<h3>Merce (modulo Fieramente)</h3>
+<div class="grid">
+<label>Quantità<input name="qty" type="number" min="1"></label>
+<label>Descrizione<input name="contents"></label>
+<label>Valore dichiarato (€)<input name="goodsValue" placeholder="es. 60"></label>
+<label>N° cartoni<input name="cartons" type="number" min="1"></label>
+</div>
+<h3>Misure di stampa</h3>
+<div class="grid">
+<label>Larghezza etichetta bottiglia (mm)<input name="labelW" type="number" min="20"></label>
+<label>Targhetta: larghezza (mm)<input name="plaqueW" type="number" min="40"></label>
+<label>Targhetta: altezza (mm)<input name="plaqueH" type="number" min="20"></label>
 </div>
 <p class="msg" id="sMsg" role="status"></p>
 <div class="foot"><span></span><div class="acts"><button type="button" data-close>Annulla</button><button type="submit" class="pri">Salva</button></div></div>
 </form></div>
 
 <script src="/admin/jspdf.umd.min.js"></script>
+<script src="/admin/opentype.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -191,7 +219,7 @@ const addY=(s,n)=>{const d=pd(s);if(!d)return '';return (d.getFullYear()+n)+'-'+
 const fEn=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''};
 const fIt=s=>{const d=pd(s);return d?d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—'};
 const eur=n=>'€'+Math.round(Number(n)||0).toLocaleString('it-IT');
-const DEF={price:400,harvest:new Date().getFullYear(),tier2:'Silver',tier3:'',tier4:'',tier5:'Gold',sName:'Villa Fonati',sAddr:'',sCity:'50065 Pontassieve (FI)',sCountry:'Italy',sPhone:'',contents:'4 × 500 ml Extra Virgin Olive Oil (glass)'};
+const DEF={price:400,harvest:new Date().getFullYear(),tier2:'Silver',tier5:'Gold',sName:'Villa Fonati',sAddr:'',sCity:'50065 Pontassieve (FI)',sCountry:'Italy',sPhone:'',sEmail:'info@david2leather.com',qty:4,contents:'Extra virgin olive oil, 500 ml glass bottles',goodsValue:'',cartons:1,labelW:70,plaqueW:150,plaqueH:88};
 let rows=[],set={...DEF},cur=null,loaded=false,busy=false;
 const api=async(path,method='GET',body)=>{
   const r=await fetch('/api/admin/'+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
@@ -237,7 +265,7 @@ function render(){
   if(!list.length){$('#rows').innerHTML='<tr><td colspan="7" class="empty">'+(rows.length?'Nessuna adozione con questi filtri.':'Ancora nessuna adozione. Premi “+ Nuova adozione”.')+'</td></tr>';return}
   $('#rows').innerHTML=list.map(r=>{
     const st=r.status==='richiesta'?'<span class="chip c-warn">Da chiamare</span>':r.status==='annullata'?'<span class="chip c-mut">Annullata</span>':'';
-    const pay=r.payStatus==='pagato'?'<span class="chip c-ok">Pagato</span>':r.payStatus==='acconto'?'<span class="chip c-warn">Acconto '+esc(eur(r.paid))+'</span>':'<span class="chip c-warn">Da pagare</span>';
+    const pay=r.payStatus==='pagato'?'<span class="chip c-ok">Pagato</span>'+(r.payDate?'<small>'+esc(fIt(r.payDate))+'</small>':''):'<span class="chip c-warn">Da pagare</span>';
     const sh=(r.shipped||{})[H]?'<span class="chip c-ok">Spedito</span>':due(r,H)?'<span class="chip c-warn">Da spedire</span>':'<span class="c-mut">—</span>';
     const done=yrsOf(r).filter(y=>(r.shipped||{})[y]).length;
     return '<tr><td style="white-space:nowrap"><b>'+esc(r.code)+'</b>'+(r.tree?'<small>Albero '+esc(r.tree)+'</small>':'')+'</td>'+
@@ -246,7 +274,7 @@ function render(){
     '<td>'+esc(r.years)+' anni'+(r.tier?' · '+esc(r.tier):'')+'<small>'+esc(fIt(r.startDate))+' → '+esc(fIt(addY(r.startDate,Number(r.years)||0)))+'</small></td>'+
     '<td>'+esc(eur(r.amount))+'<br>'+pay+'</td>'+
     '<td>'+sh+'<small>'+done+' di '+esc(r.years)+' anni</small></td>'+
-    '<td><div class="acts"><button type="button" data-e="'+esc(r.id)+'">Modifica</button><button type="button" data-c="'+esc(r.id)+'">Certificato</button><button type="button" data-l="'+esc(r.id)+'">Etichetta</button></div></td></tr>'
+    '<td><div class="acts"><button type="button" data-e="'+esc(r.id)+'">Modifica</button><button type="button" data-c="'+esc(r.id)+'">Certificato</button><button type="button" data-l="'+esc(r.id)+'">Spedizione</button><button type="button" data-o="'+esc(r.id)+'">Etichetta olio</button><button type="button" data-p="'+esc(r.id)+'">Targhetta</button></div></td></tr>'
   }).join('');
 }
 
@@ -271,7 +299,7 @@ function edit(r){
   $('#eDel').style.visibility=r?'visible':'hidden';$('#eMsg').textContent='';
   shipBoxes(cur);open('#ovE');
 }
-fE.years.addEventListener('change',()=>{const y=Number(fE.years.value);fE.amount.value=y*S().price;const t=S()['tier'+y];if(t!==undefined)fE.tier.value=t;cur.years=y;shipBoxes({...cur,startDate:fE.startDate.value})});
+fE.years.addEventListener('change',()=>{const y=Number(fE.years.value);fE.amount.value=y*S().price;const t=S()['tier'+y];if(t)fE.tier.value=t;cur.years=y;shipBoxes({...cur,startDate:fE.startDate.value})});
 fE.startDate.addEventListener('change',()=>shipBoxes({...cur,years:fE.years.value,startDate:fE.startDate.value}));
 fE.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -281,6 +309,7 @@ fE.addEventListener('submit',async e=>{
   if(!o.shipName)o.shipName=full(o);
   if(!o.certName)o.certName=full(o);
   if(!o.plaqueName)o.plaqueName=o.certName;
+  if(o.payStatus==='pagato'){o.paid=Number(o.amount)||0;if(!o.payDate)o.payDate=today()}else{o.paid=0;o.payDate=''}
   const sh={};$('#eShip').querySelectorAll('input[data-y]').forEach(c=>{if(c.checked)sh[c.dataset.y]=(cur.shipped||{})[c.dataset.y]||today()});o.shipped=sh;
   o.updatedAt=new Date().toISOString();if(!o.createdAt)o.createdAt=o.updatedAt;
   $('#eMsg').textContent='Salvataggio…';
@@ -307,22 +336,62 @@ async function drawCert(r,cv){
   x.font='500 48px "Cormorant Garamond", serif';x.fillText('Adoption Date: '+fEn(r.startDate),cx,1180);
   x.fillStyle='#1f1f1f';x.font='28px "Alegreya Sans", sans-serif';x.fillText('valid until '+fEn(addY(r.startDate,Number(r.years)||0)),cx,1228);
 }
-async function drawLabel(r,cv,H){
-  const [,lg]=await ready();const x=cv.getContext('2d'),s=S(),W=cv.width;
-  x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.strokeStyle='#000';x.lineWidth=6;x.strokeRect(30,30,W-60,cv.height-60);
-  const lh=170,lw=lg.width*lh/lg.height;x.drawImage(lg,(W-lw)/2,70,lw,lh);
-  x.fillStyle='#000';x.textAlign='left';let y=330;
-  x.font='600 30px "Instrument Sans", sans-serif';x.fillText('FROM',80,y);y+=44;
-  x.font='34px "Instrument Sans", sans-serif';[s.sName,s.sAddr,s.sCity,s.sCountry,s.sPhone?'Tel. '+s.sPhone:''].filter(Boolean).forEach(l=>{x.fillText(l,80,y);y+=42});
-  y+=20;x.fillRect(80,y,W-160,4);y+=70;
-  x.font='600 34px "Instrument Sans", sans-serif';x.fillText('SHIP TO',80,y);y+=78;
-  const to=[r.shipName||full(r),r.addr1,r.addr2,[r.city,[r.state,r.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '),(r.country||'').toUpperCase(),r.phone?'Tel. '+r.phone:''].filter(Boolean);
-  to.forEach((l,i)=>{fit(x,l,(i===0?'700 ':'500 ')+'#px "Instrument Sans", sans-serif',i===0?76:62,W-160);x.fillText(l,80,y);y+=i===0?92:78});
-  if(!r.addr1){x.fillStyle='#B00';x.font='600 40px "Instrument Sans", sans-serif';x.fillText('Indirizzo mancante',80,y);x.fillStyle='#000';}
-  const by=cv.height-430;x.fillRect(80,by,W-160,4);
-  x.font='32px "Instrument Sans", sans-serif';x.fillText('Contents: '+s.contents,80,by+70);
-  x.fillRect(80,by+110,W-160,120);x.fillStyle='#fff';x.textAlign='center';x.font='700 56px "Instrument Sans", sans-serif';x.fillText('FRAGILE · GLASS · THIS SIDE UP',W/2,by+190);
-  x.fillStyle='#000';x.font='30px "Instrument Sans", sans-serif';x.fillText(r.code+' · Harvest '+H+(r.tree?' · Tree '+r.tree:''),W/2,by+300);
+const formImg=()=>getT({src:'fieramente-form.jpg'});
+async function drawForm(r,cv){
+  await ready();const t=await formImg(),x=cv.getContext('2d'),s=S();
+  x.drawImage(t,0,0,cv.width,cv.height);x.fillStyle='#14213d';x.textAlign='left';x.textBaseline='alphabetic';
+  const put=(txt,X,Y,size,max,weight)=>{if(!txt)return;fit(x,String(txt),(weight||'600')+' #px "Instrument Sans", sans-serif',size,max);x.fillText(String(txt),X,Y)};
+  if(r.shipCode){x.fillStyle='#fff';x.fillRect(1024,95,497,80);x.fillRect(1568,86,140,132);x.fillStyle='#14213d';x.textAlign='center';put(r.shipCode,1272,156,58,480,'600');x.textAlign='left'}
+  [s.sName,s.sAddr,[s.sCity,s.sCountry].filter(Boolean).join(' · '),[s.sPhone,s.sEmail].filter(Boolean).join(' · ')].filter(Boolean).forEach((l,i)=>put(l,110,248+i*36,i?28:32,640,i?'500':'700'));
+  put(r.shipName||full(r),200,476,36,640);
+  put(r.company,1020,476,34,680);
+  put([r.addr1,r.addr2].filter(Boolean).join(', '),185,540,36,1500);
+  put(r.city,120,612,36,720);
+  put(r.zip,1000,612,36,290);
+  put([r.state,r.country].filter(Boolean).join(', '),1440,612,32,270);
+  put(r.phone,150,676,34,680);
+  put(r.email,960,680,34,740,'500');
+  x.textAlign='center';put(String(s.qty||''),128,830,40,170);x.textAlign='left';
+  put(s.contents,245,830,36,1250,'500');
+  if(s.goodsValue){x.textAlign='center';put('€ '+s.goodsValue,1622,830,36,190);x.textAlign='left'}
+  x.textAlign='center';put(String(s.cartons||''),1170,2172,96,180,'600');x.textAlign='left';
+}
+async function drawOil(r,cv,H){
+  await ready();const t=await getT({src:'oil-label-template.png'}),x=cv.getContext('2d');
+  await Promise.all(['400 84px "EB Garamond"','italic 400 84px "EB Garamond"'].map(f=>document.fonts.load(f).catch(()=>{})));
+  x.clearRect(0,0,cv.width,cv.height);x.drawImage(t,0,0,cv.width,cv.height);
+  x.fillStyle='#1d1a14';x.textAlign='center';x.textBaseline='alphabetic';const cx=490;
+  const nm=r.certName||r.plaqueName||full(r);fit(x,nm,'400 #px "EB Garamond", Georgia, serif',86,600);x.fillText(nm,cx,528);
+  x.font='italic 400 82px "EB Garamond", Georgia, serif';x.fillText(H+' Tuscany',cx,930);
+}
+let fontsP;
+const otf=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('font');return window.opentype.parse(await r.arrayBuffer())};
+const getFonts=()=>fontsP=fontsP||Promise.all([otf('/admin/fonts/EBGaramond-Italic.ttf'),otf('/admin/fonts/EBGaramond-Regular.ttf')]);
+function txt(font,text,size,track,cx,base){
+  const g=font.stringToGlyphs(text),sc=size/font.unitsPerEm;let w=0;
+  g.forEach((gl,i)=>{w+=gl.advanceWidth*sc;if(i<g.length-1)w+=font.getKerningValue(gl,g[i+1])*sc+track});
+  let X=cx-w/2,d='';
+  g.forEach((gl,i)=>{d+=gl.getPath(X,base,size).toPathData(3);X+=gl.advanceWidth*sc;if(i<g.length-1)X+=font.getKerningValue(gl,g[i+1])*sc+track});
+  return {d,w};
+}
+async function plaqueData(r){
+  const [it,rg]=await getFonts(),s=S(),W=Number(s.plaqueW)||150,H=Number(s.plaqueH)||88;
+  const y0=(pd(r.startDate)||new Date()).getFullYear(),y1=y0+(Number(r.years)||0);
+  const nm=r.plaqueName||r.certName||full(r);
+  let ns=H*0.2;const t0=txt(it,nm,ns,0,W/2,0);if(t0.w>W*0.84)ns*=W*0.84/t0.w;
+  const name=txt(it,nm,ns,0,W/2,H*0.43);
+  const sub=txt(rg,('ADOPTED IN '+y0+' TILL '+y1),H*0.05,H*0.05*0.18,W/2,H*0.57);
+  const brand=txt(rg,'VILLA FONATI',H*0.072,H*0.072*0.12,W/2,H*0.84);
+  return {W,H,paths:[name.d,sub.d,brand.d],lw:W*0.17,ly:H*0.69,hr:2,hx:8,hy:7};
+}
+async function plaqueSVG(r){
+  const {W,H,paths,lw,ly,hr,hx,hy}=await plaqueData(r);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
+<rect x="0.1" y="0.1" width="${W-0.2}" height="${H-0.2}" rx="4" fill="none" stroke="#ff0000" stroke-width="0.1"/>
+<circle cx="${hx}" cy="${hy}" r="${hr}" fill="none" stroke="#ff0000" stroke-width="0.1"/><circle cx="${W-hx}" cy="${hy}" r="${hr}" fill="none" stroke="#ff0000" stroke-width="0.1"/>
+<g fill="#000">${paths.map(d=>`<path d="${d}"/>`).join("")}</g>
+<rect x="${(W-lw)/2}" y="${ly}" width="${lw}" height="0.35" fill="#000"/>
+</svg>`;
 }
 const blobOf=cv=>new Promise(ok=>cv.toBlob(ok,'image/png'));
 async function save(name,blob,msg){
@@ -336,16 +405,28 @@ $('#cPdf').addEventListener('click',async()=>{const cv=$('#cvC'),d=new window.js
 $('#cPng').addEventListener('click',async()=>save('Certificato_'+safe(cur.certName||full(cur))+'.png',await blobOf($('#cvC')),$('#cMsg')));
 $('#cMark').addEventListener('click',async()=>{try{await api('adoptions/'+encodeURIComponent(cur.id),'PATCH',{certSent:true});load();$('#cMark').hidden=true;$('#cMsg').textContent='Segnato come inviato.'}catch(e){$('#cMsg').textContent='Non salvato. Riprova.'}});
 
-/* ---------- labels ---------- */
-async function label(r){cur=r;const H=Number(S().harvest);$('#lSub').textContent=r.code+' · raccolta '+H;$('#lMsg').textContent=r.addr1?'':'Manca l’indirizzo: aggiungilo da Modifica.';$('#lMark').hidden=!!(r.shipped||{})[H];$('#lMark').textContent='Segna come spedito ('+H+')';open('#ovL');await drawLabel(r,$('#cvL'),H)}
-const labPdf=async(list,H)=>{const d=new window.jspdf.jsPDF({orientation:'portrait',unit:'in',format:[4,6]});const cv=document.createElement('canvas');cv.width=1200;cv.height=1800;for(let i=0;i<list.length;i++){if(i)d.addPage([4,6],'portrait');await drawLabel(list[i],cv,H);d.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,4,6)}return d.output('blob')};
-$('#lPdf').addEventListener('click',async()=>save('Etichetta_'+safe(cur.code)+'.pdf',await labPdf([cur],Number(S().harvest)),$('#lMsg')));
+/* ---------- shipping form ---------- */
+async function label(r){cur=r;const H=Number(S().harvest);$('#lSub').textContent=r.code+' · raccolta '+H+(r.shipCode?' · '+r.shipCode:'');$('#lMsg').textContent=r.addr1?'':'Manca l’indirizzo: aggiungilo da Modifica.';$('#lMark').hidden=!!(r.shipped||{})[H];$('#lMark').textContent='Segna come spedito ('+H+')';open('#ovL');await drawForm(r,$('#cvL'))}
+const formPdf=async list=>{const d=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const cv=document.createElement('canvas');cv.width=1755;cv.height=2486;for(let i=0;i<list.length;i++){if(i)d.addPage('a4','portrait');await drawForm(list[i],cv);d.addImage(cv.toDataURL('image/jpeg',0.88),'JPEG',0,0,210,297)}return d.output('blob')};
+$('#lPdf').addEventListener('click',async()=>save('Spedizione_'+safe(cur.code)+'_'+safe(cur.shipName||full(cur))+'.pdf',await formPdf([cur]),$('#lMsg')));
 $('#lMark').addEventListener('click',async()=>{const H=Number(S().harvest);try{await api('adoptions/'+encodeURIComponent(cur.id),'PATCH',{shipped:{[H]:today()}});load();$('#lMark').hidden=true;$('#lMsg').textContent='Segnato come spedito.'}catch(e){$('#lMsg').textContent='Non salvato. Riprova.'}});
-$('#bLab').addEventListener('click',async()=>{const H=Number(S().harvest),list=rows.filter(r=>due(r,H)),n=$('#note');if(!list.length){n.textContent='Nessuna spedizione da fare per la raccolta '+H+'.';return}n.textContent='Preparo '+list.length+' etichette…';await save('Etichette_raccolta_'+H+'.pdf',await labPdf(list,H),n)});
+$('#bLab').addEventListener('click',async()=>{const H=Number(S().harvest),list=rows.filter(r=>due(r,H)),n=$('#note');if(!list.length){n.textContent='Nessuna spedizione da fare per la raccolta '+H+'.';return}n.textContent='Preparo '+list.length+' moduli…';await save('Moduli_spedizione_'+H+'.pdf',await formPdf(list),n)});
+
+/* ---------- oil label ---------- */
+async function oil(r){cur=r;const H=Number(S().harvest);$('#oSub').textContent=(r.certName||full(r))+' · raccolta '+H+' · stampa larga '+(Number(S().labelW)||70)+' mm';$('#oMsg').textContent='';open('#ovO');await drawOil(r,$('#cvO'),H)}
+$('#oPng').addEventListener('click',async()=>save('Etichetta_olio_'+safe(cur.certName||full(cur))+'.png',await blobOf($('#cvO')),$('#oMsg')));
+$('#oPdf').addEventListener('click',async()=>{const cv=$('#cvO'),w=Number(S().labelW)||70,h=w*cv.height/cv.width;const d=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:[w,h]});d.addImage(cv.toDataURL('image/png'),'PNG',0,0,w,h);await save('Etichetta_olio_'+safe(cur.certName||full(cur))+'.pdf',d.output('blob'),$('#oMsg'))});
+
+/* ---------- plaque ---------- */
+let svgNow='';
+async function plaque(r){cur=r;const s=S();$('#pSub').textContent=(r.plaqueName||full(r))+' · '+(Number(s.plaqueW)||150)+' × '+(Number(s.plaqueH)||88)+' mm';$('#pMsg').textContent='Preparo…';open('#ovP');
+  try{svgNow=await plaqueSVG(r);$('#imP').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgNow);$('#pMsg').textContent=''}catch(e){$('#pMsg').textContent='Caratteri non caricati, riprova.'}}
+$('#pSvg').addEventListener('click',()=>save('Targhetta_'+safe(cur.plaqueName||full(cur))+'.svg',new Blob([svgNow],{type:'image/svg+xml'}),$('#pMsg')));
+$('#pPng').addEventListener('click',async()=>{const {W,H,paths,lw,ly,hr,hx,hy}=await plaqueData(cur),k=24;const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(k,k);x.fillStyle='#000';paths.forEach(d=>x.fill(new Path2D(d)));x.fillRect((W-lw)/2,ly,lw,0.35);x.strokeStyle='#f00';x.lineWidth=0.1;x.beginPath();x.roundRect(0.1,0.1,W-0.2,H-0.2,4);x.stroke();[hx,W-hx].forEach(cx=>{x.beginPath();x.arc(cx,hy,hr,0,Math.PI*2);x.stroke()});await save('Targhetta_'+safe(cur.plaqueName||full(cur))+'.png',await blobOf(cv),$('#pMsg'))});
 
 /* ---------- csv ---------- */
 $('#bCsv').addEventListener('click',async()=>{
-  const cols=['code','firstName','lastName','email','phone','certName','plaqueName','years','tier','startDate','status','amount','payStatus','paid','payDate','payMethod','shipName','addr1','addr2','city','state','zip','country','tree','notes'];
+  const cols=['code','firstName','lastName','email','phone','certName','plaqueName','years','tier','startDate','status','amount','payStatus','paid','payDate','payMethod','shipCode','shipName','company','addr1','addr2','city','state','zip','country','tree','notes'];
   const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const csv=[cols.join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');
   await save('Adozioni_Villa_Fonati_'+today()+'.csv',new Blob(['﻿'+csv],{type:'text/csv'}),$('#note'));
@@ -359,7 +440,7 @@ fS.addEventListener('submit',async e=>{e.preventDefault();const o={};for(const e
 /* ---------- wiring ---------- */
 $('#q').addEventListener('input',render);$('#f').addEventListener('change',render);
 $('#bNew').addEventListener('click',()=>edit(null));
-$('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.e||b.dataset.c||b.dataset.l;const r=rows.find(x=>x.id===id);if(!r)return;if(b.dataset.e)edit(r);else if(b.dataset.c)cert(r);else label(r)});
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.e||b.dataset.c||b.dataset.l||b.dataset.o||b.dataset.p;const r=rows.find(x=>x.id===id);if(!r)return;if(b.dataset.e)edit(r);else if(b.dataset.c)cert(r);else if(b.dataset.l)label(r);else if(b.dataset.o)oil(r);else plaque(r)});
 render();
 load();
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('.ov.on'))load()},60000);
