@@ -379,16 +379,15 @@ async function plaqueData(r){
   const y0=(pd(r.startDate)||new Date()).getFullYear(),y1=y0+(Number(r.years)||0);
   const nm=r.plaqueName||r.certName||full(r);
   let ns=H*0.2;const t0=txt(it,nm,ns,0,W/2,0);if(t0.w>W*0.84)ns*=W*0.84/t0.w;
-  const name=txt(it,nm,ns,0,W/2,H*0.43);
-  const sub=txt(rg,('ADOPTED IN '+y0+' TILL '+y1),H*0.05,H*0.05*0.18,W/2,H*0.57);
-  const brand=txt(rg,'VILLA FONATI',H*0.072,H*0.072*0.12,W/2,H*0.84);
+  const name=txt(it,nm,ns,0,W/2,H*0.45);
+  const sub=txt(rg,('ADOPTED IN '+y0+' TILL '+y1),H*0.05,H*0.05*0.18,W/2,H*0.59);
+  const brand=txt(rg,'VILLA FONATI',H*0.072,H*0.072*0.12,W/2,H*0.78);
   return {W,H,paths:[name.d,sub.d,brand.d],lw:W*0.17,ly:H*0.69,hr:2,hx:8,hy:7};
 }
 async function plaqueSVG(r){
   const {W,H,paths,lw,ly,hr,hx,hy}=await plaqueData(r);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
 <g fill="#000">${paths.map(d=>`<path d="${d}"/>`).join("")}</g>
-<rect x="${(W-lw)/2}" y="${ly}" width="${lw}" height="0.35" fill="#000"/>
 </svg>`;
 }
 const blobOf=cv=>new Promise(ok=>cv.toBlob(ok,'image/png'));
@@ -420,7 +419,7 @@ let svgNow='';
 async function plaque(r){cur=r;const s=S();$('#pSub').textContent=(r.plaqueName||full(r))+' · '+(Number(s.plaqueW)||150)+' × '+(Number(s.plaqueH)||88)+' mm';$('#pMsg').textContent='Preparo…';open('#ovP');
   try{svgNow=await plaqueSVG(r);$('#imP').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgNow);$('#pMsg').textContent=''}catch(e){$('#pMsg').textContent='Caratteri non caricati, riprova.'}}
 $('#pSvg').addEventListener('click',()=>save('Targhetta_'+safe(cur.plaqueName||full(cur))+'.svg',new Blob([svgNow],{type:'image/svg+xml'}),$('#pMsg')));
-async function plaquePNG(r){const {W,H,paths,lw,ly}=await plaqueData(r),k=24;const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(k,k);x.fillStyle='#000';paths.forEach(d=>x.fill(new Path2D(d)));x.fillRect((W-lw)/2,ly,lw,0.35);return blobOf(cv)}
+async function plaquePNG(r){const {W,H,paths,lw,ly}=await plaqueData(r),k=24;const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(k,k);x.fillStyle='#000';paths.forEach(d=>x.fill(new Path2D(d)));return blobOf(cv)}
 $('#pPng').addEventListener('click',async()=>save('Targhetta_'+safe(cur.plaqueName||full(cur))+'.png',await plaquePNG(cur),$('#pMsg')));
 
 /* ---------- all plaques (zip, no compression) ---------- */
